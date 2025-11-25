@@ -1,19 +1,22 @@
+# Migrating from UdeM to Alliance
+
 <!--toc:start-->
-- [Machines available](#machines-available)
-- [File structure](#file-structure)
-- [Running Jobs](#running-jobs)
-  - [Submitting Jobs](#submitting-jobs)
-  - [Monitoring Jobs](#monitoring-jobs)
-  - [Interactive jobs](#interactive-jobs)
-- [Python](#python)
-  - [Virtual Environments and Local Wheels](#virtual-environments-and-local-wheels)
-  - [Typical Python job](#typical-python-job)
-- [Jupyter Notebooks](#jupyter-notebooks)
+- [Migrating from UdeM to Alliance](#migrating-from-udem-to-alliance)
+  - [Machines available](#machines-available)
+  - [File structure](#file-structure)
+  - [Running Jobs](#running-jobs)
+    - [Submitting Jobs](#submitting-jobs)
+    - [Monitoring Jobs](#monitoring-jobs)
+    - [Interactive jobs](#interactive-jobs)
+  - [Python](#python)
+    - [Python Versions and Virtual Environments](#python-versions-and-virtual-environments)
+    - [Installing packages](#installing-packages)
+    - [Typical Python Job](#typical-python-job)
+  - [Jupyter Notebooks](#jupyter-notebooks)
 <!--toc:end-->
 
 The [Alliance Documentation](https://docs.alliancecan.ca/wiki/Technical_documentation) is a great resource, but can be a bit overwhelming at first.
 I took some notes when I migrated from UdeM servers. Hopefully this can serve as a "getting started guide".
-
 
 ## Machines available
 
@@ -38,7 +41,6 @@ When logging in on alliance, we are on a _login_ node.
 Jobs launched with Slurm run on a _compute_ node.
 We are not allowed to run jobs on login node.
 One exception to this is data download: on some machines, such as Narval, compute nodes don't have network access so download scripts should be run from a login node in a screen or tmux session.
-
 
 ### Submitting Jobs
 
@@ -97,7 +99,7 @@ salloc --time=1:0:0 --mem-per-cpu=3G --ntasks=1 --account=def-rdoyon
 
 ## Python
 
-### Virtual Environments and Local Wheels
+### Python Versions and Virtual Environments
 
 The alliance team [does not want us to use Anaconda](https://docs.alliancecan.ca/wiki/Anaconda/en), so if you are used to `conda` you will need to do things a bit differently.
 
@@ -107,10 +109,82 @@ To use the default Python version, use `module load python` without any version.
 
 Once the desired Python version is loaded, you need to load or install packages.
 For pretty much any scientific application, you will need to load the SciPy stack (numpy, scipy, matplotlib, ipython, etc.) with `module load scipy-stack`.
+
 To install additional packages, we use virtual environments (similar to conda environments).
+First, we must create and activate the environment:
 
+```bash
+virtualenv --no-download venv
+source venv/bin/activate
+```
 
-### Typical Python job
+It's always a good idea to upgrade pip after creating an environment:
+
+```bash
+pip install --no-index --upgrade pip
+```
+
+To deactivate, simply use the `deactivate` command.
+
+### Installing packages
+
+The Alliance team maintain their own library of pre-built Python packages optimized for their architecture.
+Typically, `pip install mypackage` will get `mypackage` from [PyPI](https://pypi.org/).
+On alliance machines, the recommended installation method is `pip install --no-index mypackage`.
+This will fetch the package from the local "wheels" instead of from PyPI.
+
+To see if a package if available locally, use the [`avail_wheels`](https://docs.alliancecan.ca/wiki/Python#Available_wheels) command.
+
+If a package is not available as a local wheel, [contact the support team](https://docs.alliancecan.ca/wiki/Technical_support) and ask them to add it. They're very responsive!
+I the meantime, you can pre-download the wheels from PyPI in a local folder.
+For example `pip download --no-deps ultranest -d local-wheels`.
+Then install them with `pip install --no-index local-wheels/*`
+My [`pyinstall`](https://github.com/vandalt/alliance-helpers/blob/main/bin/pyinstall) script can help with this.
+
+The typical workflow when creating a new environment would be:
+
+1. Create the environment, activate it and upgrade pip
+2. Find out if all the packages you need are available locally (e.g. with [`pyinstall`](https://github.com/vandalt/alliance-helpers/blob/main/bin/pyinstall) or with `avail_wheels` directly).
+3. If some wheels are missing pre-download them with `pip download --no-deps mypackage1 mypackage2 -d local-wheels`
+4. Install the local wheels with `pip install --no-index local-wheels/*`
+5. Install the remaining requirements with `pip install --no-index -r requirements.txt` (assuming you have a requirements file)
+
+You can then use this environment in interactive jobs and for testing purposes.
+When running jobs, it is recommended to create a new environment in the job.
+It's always a good idea to first create an environment in an interactive session to make sure everything works and download missing wheels.
+
+### Typical Python Job
+
+This is a typical Python job. I always put these in an `alliance` subfolder in my projects.
+The example below is a flexible job that can run any Python script passed to it after setting up an environment.
+
+```bash
+#!/bin/bash
+#SBATCH --account=def-rdoyon
+#SBATCH --output=alliance/output/slurm-%j.out
+
+# Load the required modules
+module load python
+module load scipy-stack
+module load gcc opencv
+
+# Create the environment
+virtualenv --no-download $SLURM_TMPDIR/venv
+source $SLURM_TMPDIR/venv/bin/activate
+pip install --no-index --upgrade pip
+
+# Install some local package
+pip install --no-index ../../xara
+
+# Install missing or outdated wheels that I pre-downloaded
+pip install --no-index alliance/local-wheels/stcal-1.15.2-cp311-cp311-linux_x86_64.whl alliance/local-wheels/stdatamodels-4.1.0-py3-none-any.whl alliance/local-wheels/stpipe-0.11.1-py3-none-any.whl
+
+# Install my current project in edit mode
+pip install --no-index -e .
+
+# Pass all arguments to Python
+python "$@"
+```
 
 ## Jupyter Notebooks
 

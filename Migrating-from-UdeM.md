@@ -1,18 +1,16 @@
-# Migrating from UdeM to Alliance
 
 <!--toc:start-->
-- [Migrating from UdeM to Alliance](#migrating-from-udem-to-alliance)
-  - [Machines available](#machines-available)
-  - [File structure](#file-structure)
-  - [Running Jobs](#running-jobs)
-    - [Submitting Jobs](#submitting-jobs)
-    - [Monitoring Jobs](#monitoring-jobs)
-    - [Interactive jobs](#interactive-jobs)
-  - [Python](#python)
-    - [Python Versions and Virtual Environments](#python-versions-and-virtual-environments)
-    - [Installing packages](#installing-packages)
-    - [Typical Python Job](#typical-python-job)
-  - [Jupyter Notebooks](#jupyter-notebooks)
+- [Machines available](#machines-available)
+- [File structure](#file-structure)
+- [Running Jobs](#running-jobs)
+  - [Submitting Jobs](#submitting-jobs)
+  - [Monitoring Jobs](#monitoring-jobs)
+  - [Interactive jobs](#interactive-jobs)
+- [Python](#python)
+  - [Python Versions and Virtual Environments](#python-versions-and-virtual-environments)
+  - [Installing packages](#installing-packages)
+  - [Typical Python Job](#typical-python-job)
+- [Jupyter Notebooks](#jupyter-notebooks)
 <!--toc:end-->
 
 The [Alliance Documentation](https://docs.alliancecan.ca/wiki/Technical_documentation) is a great resource, but can be a bit overwhelming at first.

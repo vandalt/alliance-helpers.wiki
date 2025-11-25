@@ -1,6 +1,4 @@
-# Running the JWST pipeline on alliance
-
-## CRDS Reference Files
+# CRDS Reference Files
 
 CRDS reference files are required to run the jwst pipeline. This is explained in [the pipeline docs](https://jwst-pipeline.readthedocs.io/en/stable/jwst/user_documentation/reference_files_crds.html).
 To run the pipline, you typically only need to set these two environment variables and everything works as expected.
@@ -13,7 +11,7 @@ export CRDS_SERVER_URL=https://jwst-crds.stsci.edu
 
 However, on alliance machines we need to do things slightly differently.
 
-### Shared cache
+## Shared cache
 
 CRDS files can be quite large, so it is best to share them between users.
 If you are part of the `def-rdoyon` group, you can use the following:
@@ -25,9 +23,9 @@ export CRDS_PATH=$HOME/projects/def-rdoyon/shared/package-data/crds_cache/
 That way, when you download files they will be available for others and vice-versa.
 
 
-### No network on compute nodes
+## No network on compute nodes
 
-#### Getting reference files
+### Getting reference files
 
 On `narval`, compute nodes do not have network access.
 This means that the pipeline cannot download CRDS reference files at runtime like it normally does, and we need to pre-download them.
@@ -55,7 +53,7 @@ If you want to download a specific reference file (e.g. `jwst_nircam_sirskernel_
 crds sync --files jwst_nircam_sirskernel_0002.asdf
 ```
 
-#### Running the pipeline
+### Running the pipeline
 
 By default, the pipeline tries to connect to CRDS even when there is no network access.
 To work around this, set `CRDS_SERVER_URL` to `https://jwst-serverless.stsci.edu`.
